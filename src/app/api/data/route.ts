@@ -62,8 +62,20 @@ async function persistAndSyncExpenseActivity(act: Activity): Promise<{ act: Acti
 }
 
 export async function GET(req: NextRequest) {
-  const denied = await guardRequest(req);
+  const denied = await guardRequest(req, ['admin', 'teacher', 'demo']);
   if (denied) return denied;
+
+  const role = await getSessionRole(req);
+  if (role === 'demo') {
+    const base = initialData as DatabaseSchema;
+    const projects = sortProjects(base.projects || []);
+    const activities = sortActivities(base.activities || [], projects);
+    return NextResponse.json({
+      ...base,
+      projects,
+      activities
+    });
+  }
 
   try {
     const [fyRes, deptRes, projRes, actRes, repRes, docRes] = await Promise.all([
@@ -116,6 +128,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { success: false, error: 'กรุณาเข้าสู่ระบบใหม่' },
         { status: 401 }
+      );
+    }
+    if (role === 'demo') {
+      return NextResponse.json(
+        { success: false, error: 'โหมดแสดงผลงาน (Demo) สำหรับดูข้อมูลเท่านั้น ไม่สามารถบันทึกหรือแก้ไขข้อมูลได้' },
+        { status: 403 }
       );
     }
     // ครูทั่วไปทำได้เฉพาะการรายงานผลและบันทึกค่าใช้จ่าย

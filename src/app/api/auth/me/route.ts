@@ -7,7 +7,12 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: NextRequest) {
   const role = await getSessionRole(req);
   if (!role) {
-    return NextResponse.json({ success: false, role: null, isAdmin: false }, { status: 401 });
+    return NextResponse.json({ success: false, role: null, isAdmin: false, isDemo: false }, { status: 401 });
   }
-  return NextResponse.json({ success: true, role, isAdmin: role === 'admin' });
+  return NextResponse.json({
+    success: true,
+    role,
+    isAdmin: role === 'admin',
+    isDemo: role === 'demo'
+  });
 }

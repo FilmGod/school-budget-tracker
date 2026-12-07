@@ -9,6 +9,7 @@ interface AppContextType {
   db: DatabaseSchema;
   isLoading: boolean;
   isAdmin: boolean;
+  isDemo: boolean;
   setIsAdmin: (val: boolean) => void;
   currentYear: string;
   setCurrentYear: (year: string) => void;
@@ -40,6 +41,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [currentYear, setCurrentYear] = useState<string>('2570');
   const [isAdmin, setIsAdminState] = useState<boolean>(false);
+  const [isDemo, setIsDemo] = useState<boolean>(false);
 
   useEffect(() => {
     // Check localStorage for admin mode
@@ -59,6 +61,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       .then((data) => {
         if (!data) return;
         setIsAdminState(!!data.isAdmin);
+        setIsDemo(!!data.isDemo);
         try {
           localStorage.setItem('school_budget_is_admin', data.isAdmin ? 'true' : 'false');
         } catch {
@@ -207,7 +210,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const warnDemoReadOnly = () => {
+    alert('โหมดแสดงผลงาน (Demo) สำหรับดูข้อมูลและทดลองพรีวิวเอกสารเท่านั้น ไม่สามารถบันทึกหรือแก้ไขข้อมูลได้');
+  };
+
   const recordExpense = async (activityId: string, expense: ExpenseItem) => {
+    if (isDemo) {
+      warnDemoReadOnly();
+      return;
+    }
     try {
       const res = await fetch('/api/data', {
         method: 'POST',
@@ -221,6 +232,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateExpense = async (activityId: string, expense: ExpenseItem) => {
+    if (isDemo) {
+      warnDemoReadOnly();
+      return;
+    }
     try {
       const res = await fetch('/api/data', {
         method: 'POST',
@@ -234,6 +249,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const deleteExpense = async (activityId: string, expenseId: string) => {
+    if (isDemo) {
+      warnDemoReadOnly();
+      return;
+    }
     try {
       const res = await fetch('/api/data', {
         method: 'POST',
@@ -247,6 +266,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const saveReport = async (report: ActivityReport) => {
+    if (isDemo) {
+      warnDemoReadOnly();
+      return;
+    }
     try {
       const res = await fetch('/api/data', {
         method: 'POST',
@@ -356,6 +379,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         db,
         isLoading,
         isAdmin,
+        isDemo,
         setIsAdmin,
         currentYear,
         setCurrentYear: handleSetCurrentYear,

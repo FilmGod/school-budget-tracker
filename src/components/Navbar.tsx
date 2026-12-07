@@ -35,6 +35,7 @@ export default function Navbar() {
     setCurrentYear,
     addFiscalYear,
     isAdmin,
+    isDemo,
     setIsAdmin,
     resetDatabase
   } = useApp();
@@ -219,7 +220,7 @@ export default function Navbar() {
 
           <div className="flex items-center gap-1.5 rounded-md bg-canvas px-2.5 py-1.5 text-[0.68rem] text-body">
             <ShieldCheck className="h-3.5 w-3.5 flex-shrink-0 text-brand" />
-            <span className="whitespace-nowrap">{isAdmin ? 'ผู้ดูแลระบบ' : 'ครูผู้รายงาน'}</span>
+            <span className="whitespace-nowrap">{isDemo ? 'โหมดแสดงผลงาน' : isAdmin ? 'ผู้ดูแลระบบ' : 'ครูผู้รายงาน'}</span>
             {isAdmin && (
               <button
                 type="button"
@@ -229,7 +230,7 @@ export default function Navbar() {
                 ออกจากโหมดแก้ไข
               </button>
             )}
-            {!isAdmin && (
+            {!isAdmin && !isDemo && (
               <Link href="/login" className="ml-auto text-[0.68rem] font-semibold text-brand hover:underline">
                 เข้าโหมดแก้ไข
               </Link>

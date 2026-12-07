@@ -12,7 +12,7 @@ import { NextResponse } from 'next/server';
  * Works in both the Node.js and Edge runtimes (Web Crypto only).
  */
 
-export type Role = 'admin' | 'teacher';
+export type Role = 'admin' | 'teacher' | 'demo';
 
 export const SESSION_COOKIE = 'bwr_auth_token';
 export const SESSION_TTL_SECONDS = 60 * 60 * 12; // 12 hours
@@ -73,7 +73,7 @@ export async function verifySessionToken(token?: string | null): Promise<Role | 
       exp?: number;
     };
     if (!payload.exp || payload.exp * 1000 < Date.now()) return null;
-    if (payload.role !== 'admin' && payload.role !== 'teacher') return null;
+    if (payload.role !== 'admin' && payload.role !== 'teacher' && payload.role !== 'demo') return null;
     return payload.role;
   } catch {
     return null;

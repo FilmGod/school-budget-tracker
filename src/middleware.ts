@@ -5,9 +5,11 @@ import { SESSION_COOKIE, verifySessionToken } from '@/lib/auth';
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Allow login page, auth api, and static files
+  // Allow login page, public /demo route, auth api, and static files
   if (
     pathname.startsWith('/login') ||
+    pathname === '/demo' ||
+    pathname.startsWith('/demo/') ||
     pathname.startsWith('/api/auth') ||
     pathname.startsWith('/_next') ||
     pathname.startsWith('/static') ||
